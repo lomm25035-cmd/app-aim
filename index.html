@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUCHUY SYSTEM</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:monospace;
+  background:#000;
+  color:#00ffcc;
+}
+
+/* LOCK */
+#lock{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.box{
+  width:320px;
+  padding:20px;
+  border:1px solid #00ffcc;
+  box-shadow:0 0 20px #00ffcc;
+  border-radius:10px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:1px solid #00ffcc;
+  background:#000;
+  color:#00ffcc;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:#00ffcc;
+  color:#000;
+  border:none;
+  font-weight:bold;
+}
+
+/* MAIN */
+#main{display:none;padding:10px}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.online{
+  color:#0f0;
+}
+
+/* CARD */
+.card{
+  border:1px solid #00ffcc;
+  padding:15px;
+  margin:10px 0;
+  box-shadow:0 0 10px #00ffcc;
+}
+
+/* SWITCH */
+.switch{
+  width:45px;height:22px;
+  background:#222;
+  border-radius:20px;
+  position:relative;
+  cursor:pointer;
+}
+.switch::after{
+  content:"";
+  width:20px;height:20px;
+  background:#00ffcc;
+  position:absolute;
+  top:1px;left:1px;
+  border-radius:50%;
+  transition:0.3s;
+}
+.active::after{left:24px}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+}
+
+/* TIMER */
+.timer{
+  text-align:center;
+  margin:10px 0;
+  color:#0f0;
+}
+
+/* TOAST */
+#toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#00ffcc;
+  color:#000;
+  padding:10px 20px;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lock">
+  <div class="box">
+    <h2>DUCHUY SYSTEM</h2>
+    <input id="key" placeholder="DUCHUY-XXX-XXX-XXXX">
+    <button onclick="check()">UNLOCK</button>
+    <div id="status"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <div class="header">
+    <div>ACCESS GRANTED</div>
+    <div class="online">● ONLINE</div>
+  </div>
+
+  <div class="timer" id="timeLeft"></div>
+
+  <div class="card row">
+    Android
+    <div class="switch" onclick="toggle(this,'Android ENABLED')"></div>
+  </div>
+
+  <div class="card row">
+    iOS
+    <div class="switch" onclick="toggle(this,'iOS ENABLED')"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+let expireTime=0;
+
+// CHECK KEY
+function check(){
+
+  let input=document.getElementById("key").value.trim();
+
+  // format check
+  if(!input.startsWith("DUCHUY-")){
+    document.getElementById("status").innerText="❌ Sai format";
+    return;
+  }
+
+  let parts=input.split("-");
+
+  if(parts.length < 4){
+    document.getElementById("status").innerText="❌ Key thiếu";
+    return;
+  }
+
+  try{
+    // lấy phần thời gian (base64)
+    let encoded=parts.slice(3).join("-");
+
+    let expire=parseInt(atob(encoded));
+
+    if(isNaN(expire)){
+      document.getElementById("status").innerText="❌ Key lỗi";
+      return;
+    }
+
+    if(Date.now() > expire){
+      document.getElementById("status").innerText="⏳ Key hết hạn";
+      return;
+    }
+
+    // ✅ hợp lệ
+    expireTime=expire;
+
+    document.getElementById("lock").style.display="none";
+    document.getElementById("main").style.display="block";
+
+    startTimer();
+
+  }catch{
+    document.getElementById("status").innerText="❌ Key lỗi";
+  }
+}
+
+// TIMER
+function startTimer(){
+  setInterval(()=>{
+    let t=expireTime-Date.now();
+
+    if(t<=0){
+      document.getElementById("timeLeft").innerText="HẾT HẠN";
+      return;
+    }
+
+    let d=Math.floor(t/86400000);
+    let h=Math.floor(t/3600000)%24;
+    let m=Math.floor(t/60000)%60;
+
+    document.getElementById("timeLeft").innerText=
+      "TIME LEFT: "+d+"D "+h+"H "+m+"M";
+  },1000);
+}
+
+// SWITCH
+function toggle(el,msg){
+  el.classList.toggle("active");
+  showToast(msg);
+}
+
+// TOAST
+function showToast(text){
+  let t=document.getElementById("toast");
+  t.innerText=text;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",2000);
+}
+</script>
+
+</body>
+</html>
+let expire = Date.now() + (days * 86400000);
+let encoded = btoa(expire.toString());
+
+let key = "DUCHUY-" + rand(3) + "-" + rand(3) + "-" + encoded;
